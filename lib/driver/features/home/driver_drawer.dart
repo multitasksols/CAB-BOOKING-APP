@@ -1,125 +1,217 @@
-import 'package:cab_booking/driver/features/register_driver/driver_register_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-// Screens
-import 'package:cab_booking/driver/features/profile/driver_profile_screen.dart';
-
-// State Provider
-import 'package:cab_booking/app_mode_provider.dart';
+import 'package:cab_booking/user/features/auth/auth_provider.dart';
+import 'package:cab_booking/user/features/profile/profile_provider.dart';
+import 'package:cab_booking/driver/features/wallet/driver_wallet_screen.dart';
+import 'package:cab_booking/driver/features/settings/driver_settings_screen.dart';
+import 'package:cab_booking/driver/features/support/driver_support_screen.dart';
+import 'package:cab_booking/app.dart';
+import 'dart:io';
 
 class DriverDrawer extends ConsumerWidget {
-  const DriverDrawer({super.key});
+  final int currentIndex;
+  final Function(int)? onTabSelected;
+
+  const DriverDrawer({
+    super.key,
+    this.currentIndex = 0,
+    this.onTabSelected,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authProvider);
+    final profile = ref.watch(profileProvider).profile;
+
+    final userName = profile.name.isNotEmpty ? profile.name : (auth.userName?.isNotEmpty == true ? auth.userName! : 'Adnan Khan');
+    final userPhone = profile.phone.isNotEmpty ? profile.phone : (auth.userPhone?.isNotEmpty == true ? auth.userPhone! : '+92 300 1234567');
+
+    ImageProvider? imageProvider;
+    if (profile.image != null && profile.image!.isNotEmpty) {
+      if (profile.image!.startsWith('http')) {
+        imageProvider = NetworkImage(profile.image!);
+      } else if (profile.image!.startsWith('/')) {
+        imageProvider = NetworkImage('https://sydneysilvertaxicabs.com.au${profile.image}');
+      } else {
+        imageProvider = FileImage(File(profile.image!));
+      }
+    }
+
     return Drawer(
       backgroundColor: Colors.white,
       child: Column(
         children: [
-          /// Header - Top SafeArea removed here to let the orange background fill the status bar
+          // Profile Header matching design
           Container(
             width: double.infinity,
             padding: EdgeInsets.only(
-              top:
-                  MediaQuery.of(context).padding.top +
-                  20, // Adapts to status bar height dynamically
+              top: MediaQuery.of(context).padding.top + 20,
               bottom: 25,
               left: 20,
               right: 20,
             ),
             decoration: const BoxDecoration(color: Color(0xFFFD8A37)),
-            child: const Column(
+            child: Row(
               children: [
                 CircleAvatar(
-                  radius: 38,
+                  radius: 30,
                   backgroundColor: Colors.white,
-                  child: Icon(Icons.person, size: 40, color: Color(0xFFFD8A37)),
+                  backgroundImage: imageProvider ?? const AssetImage('assets/images/app_logo.jpeg'),
                 ),
-                SizedBox(height: 14),
-                Text(
-                  "Muhammad Ali",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        userName,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        userPhone,
+                        style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: const [
+                          Icon(Icons.star_rounded, color: Colors.amber, size: 14),
+                          SizedBox(width: 4),
+                          Text(
+                            "4.7",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                SizedBox(height: 4),
-                Text("Toyota Corolla", style: TextStyle(color: Colors.white70)),
               ],
             ),
           ),
 
-          /// Scrollable Tiles Area - Prevents screen height layout crashes completely
+          // Menu List
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
-                _drawerTile(context, Icons.home_rounded, "Home", () {}),
-                _drawerTile(context, Icons.person_outline, "Profile", () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const DriverProfileScreen(),
-                    ),
-                  );
-                }),
-                _drawerTile(
-                  context,
-                  Icons.account_balance_wallet_outlined,
-                  "Wallet",
-                  () {
+                _buildDrawerTile(
+                  icon: Icons.home_rounded,
+                  title: "Home",
+                  isSelected: currentIndex == 0,
+                  onTap: () {
+                    Navigator.pop(context);
+                    if (onTabSelected != null) onTabSelected!(0);
+                  },
+                ),
+                _buildDrawerTile(
+                  icon: Icons.directions_car_rounded,
+                  title: "My Trips",
+                  isSelected: currentIndex == 1,
+                  onTap: () {
+                    Navigator.pop(context);
+                    if (onTabSelected != null) onTabSelected!(1);
+                  },
+                ),
+                _buildDrawerTile(
+                  icon: Icons.bar_chart_rounded,
+                  title: "Earnings",
+                  isSelected: currentIndex == 2,
+                  onTap: () {
+                    Navigator.pop(context);
+                    if (onTabSelected != null) onTabSelected!(2);
+                  },
+                ),
+                _buildDrawerTile(
+                  icon: Icons.account_balance_wallet_rounded,
+                  title: "Wallet",
+                  isSelected: false,
+                  onTap: () {
+                    Navigator.pop(context);
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const DriverRegisterScreen(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const DriverWalletScreen()),
                     );
                   },
                 ),
-                _drawerTile(context, Icons.history, "Ride History", () {}),
-                _drawerTile(context, Icons.bar_chart, "Earnings", () {}),
-                _drawerTile(
-                  context,
-                  Icons.notifications_outlined,
-                  "Notifications",
-                  () {},
+                _buildDrawerTile(
+                  icon: Icons.person_rounded,
+                  title: "Profile",
+                  isSelected: currentIndex == 3,
+                  onTap: () {
+                    Navigator.pop(context);
+                    if (onTabSelected != null) onTabSelected!(3);
+                  },
                 ),
-                _drawerTile(
-                  context,
-                  Icons.settings_outlined,
-                  "Settings",
-                  () {},
+                _buildDrawerTile(
+                  icon: Icons.support_agent_rounded,
+                  title: "Support",
+                  isSelected: false,
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const DriverSupportScreen()),
+                    );
+                  },
                 ),
-                _drawerTile(context, Icons.support_agent, "Support", () {}),
+                _buildDrawerTile(
+                  icon: Icons.settings_rounded,
+                  title: "Settings",
+                  isSelected: false,
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const DriverSettingsScreen()),
+                    );
+                  },
+                ),
+                const Divider(height: 1, indent: 20, endIndent: 20),
+                _buildDrawerTile(
+                  icon: Icons.logout_rounded,
+                  title: "Logout",
+                  isSelected: false,
+                  isDestructive: true,
+                  onTap: () async {
+                    Navigator.pop(context);
+                    await ref.read(authProvider.notifier).logout();
+                    if (context.mounted) {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (_) => const MainGate()),
+                        (route) => false,
+                      );
+                    }
+                  },
+                ),
               ],
             ),
           ),
 
-          /// Bottom Static Action Section
+          /*
+          // Passenger mode button (REMOVED)
           const Divider(height: 1),
           SafeArea(
-            top:
-                false, // Ensures bottom system navigation bars do not clip the padding
+            top: false,
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16.0,
-                vertical: 12.0,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
               child: SizedBox(
                 width: double.infinity,
-                height: 48,
+                height: 50,
                 child: FilledButton.icon(
                   onPressed: () {
-                    Navigator.pop(context); // Closes the drawer smoothly
-                    // Switch state to Passenger Mode
+                    Navigator.pop(context);
                     ref.read(appModeProvider.notifier).switchToPassenger();
                   },
-                  icon: const Icon(
-                    Icons.swap_horiz_rounded,
-                    color: Colors.white,
-                  ),
+                  icon: const Icon(Icons.swap_horiz_rounded, color: Colors.white),
                   label: const Text(
                     "Passenger Mode",
                     style: TextStyle(
@@ -129,9 +221,7 @@ class DriverDrawer extends ConsumerWidget {
                     ),
                   ),
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(
-                      0xFFFD8A37,
-                    ), // Solid Orange Background
+                    backgroundColor: const Color(0xFFFD8A37),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -140,35 +230,49 @@ class DriverDrawer extends ConsumerWidget {
               ),
             ),
           ),
+          */
         ],
       ),
     );
   }
 
-  Widget _drawerTile(
-    BuildContext context,
-    IconData icon,
-    String title,
-    VoidCallback onTap,
-  ) {
-    return ListTile(
-      leading: Icon(icon, color: const Color(0xFFFD8A37)),
-      title: Text(
-        title,
-        style: const TextStyle(
-          fontWeight: FontWeight.w500,
-          color: Colors.black87,
+  Widget _buildDrawerTile({
+    required IconData icon,
+    required String title,
+    required bool isSelected,
+    required VoidCallback onTap,
+    bool isDestructive = false,
+  }) {
+    final activeOrange = const Color(0xFFFD8A37);
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      decoration: BoxDecoration(
+        color: isSelected ? activeOrange.withOpacity(0.12) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        dense: true,
+        leading: Icon(
+          icon,
+          color: isSelected
+              ? activeOrange
+              : (isDestructive ? Colors.redAccent : Colors.grey.shade600),
+          size: 20,
         ),
+        title: Text(
+          title,
+          style: TextStyle(
+            color: isSelected
+                ? activeOrange
+                : (isDestructive ? Colors.redAccent : Colors.black87),
+            fontSize: 14.5,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+          ),
+        ),
+        onTap: onTap,
       ),
-      trailing: const Icon(
-        Icons.arrow_forward_ios,
-        size: 14,
-        color: Colors.grey,
-      ),
-      onTap: () {
-        Navigator.pop(context); // Auto-closes drawer smoothly
-        onTap();
-      },
     );
   }
 }

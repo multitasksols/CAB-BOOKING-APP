@@ -22,7 +22,7 @@ class StatsSection extends StatelessWidget {
             const SizedBox(width: 12),
             StatsCard(
               title: "Today's Earnings",
-              value: "PKR ${stats.todayEarnings.toStringAsFixed(0)}",
+              value: "AUD ${stats.todayEarnings.toStringAsFixed(0)}",
               icon: Icons.payments_outlined,
             ),
           ],
@@ -32,7 +32,7 @@ class StatsSection extends StatelessWidget {
           children: [
             StatsCard(
               title: "Wallet",
-              value: "PKR ${stats.walletBalance.toStringAsFixed(0)}",
+              value: "AUD ${stats.walletBalance.toStringAsFixed(0)}",
               icon: Icons.account_balance_wallet_outlined,
             ),
             const SizedBox(width: 12),

@@ -43,3 +43,10 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+# ==========================================
+# Google Maps API Key Security (Local Configs)
+# ==========================================
+android/local.properties
+ios/Flutter/Developer.xcconfig
+.env
+lib/core/constants/google_api.dart

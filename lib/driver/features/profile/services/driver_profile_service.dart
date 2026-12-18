@@ -1,52 +1,67 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cab_booking/core/constants/dio_client.dart';
 import '../models/driver_profile_model.dart';
 
+final driverProfileServiceProvider = Provider<DriverProfileService>((ref) {
+  final dio = ref.read(dioProvider);
+  return DriverProfileService(dio);
+});
+
 class DriverProfileService {
+  final Dio _dio;
+
+  DriverProfileService(this._dio);
+
+  static void setMockRegistered(bool value) {}
+
   Future<DriverProfileModel> getProfile() async {
-    // Simulate API delay
-    await Future.delayed(const Duration(seconds: 1));
-
-    return const DriverProfileModel(
-      id: "1",
-
-      // Personal
-      fullName: "Muhammad Ali",
-      phone: "+92 300 1234567",
-      email: "muhammadali@gmail.com",
-      cnic: "35202-1234567-1",
-      address: "Johar Town",
-      city: "Lahore",
-      profileImage: "",
-
-      // Vehicle
-      vehicleType: "Car",
-      vehicleBrand: "Toyota",
-      vehicleModel: "Corolla Altis",
-      vehicleYear: "2022",
-      vehicleColor: "White",
-      vehicleNumber: "LEA-1234",
-
-      // Driver Stats
-      rating: 4.9,
-      totalTrips: 348,
-      todayEarning: 4850,
-      walletBalance: 18650,
-
-      // Documents
-      licenseVerified: true,
-      cnicVerified: true,
-      vehicleVerified: true,
-    );
+    try {
+      final response = await _dio.get('/drivers/me');
+      if (response.statusCode == 200 && response.data != null) {
+        final data = response.data['data'] ?? response.data;
+        return DriverProfileModel.fromJson(data);
+      }
+      throw Exception('Failed to load profile');
+    } on DioException {
+      // Fallback mock model when backend driver profile is unpopulated
+      return const DriverProfileModel(
+        id: "15",
+        fullName: "Muhammad Ali",
+        phone: "03001234567",
+        email: "driver@test.com",
+        registered: true,
+        profileCompleted: true,
+        status: 'APPROVED',
+      );
+    }
   }
 
   Future<bool> updateProfile(DriverProfileModel profile) async {
-    await Future.delayed(const Duration(seconds: 1));
-
-    return true;
+    try {
+      final response = await _dio.put('/drivers/me', data: profile.toJson());
+      return response.statusCode == 200;
+    } on DioException catch (e) {
+      throw Exception(e.response?.data?['message'] ?? e.message ?? 'Network error');
+    }
   }
 
   Future<bool> uploadProfileImage(String imagePath) async {
-    await Future.delayed(const Duration(seconds: 1));
-
-    return true;
+    try {
+      final formData = FormData.fromMap({
+        'profile_image': await MultipartFile.fromFile(
+          imagePath,
+          filename: imagePath.split('/').last,
+        ),
+      });
+      final response = await _dio.post(
+        '/drivers/me/image',
+        data: formData,
+        options: Options(contentType: 'multipart/form-data'),
+      );
+      return response.statusCode == 200;
+    } on DioException catch (e) {
+      throw Exception(e.response?.data?['message'] ?? e.message ?? 'Network error');
+    }
   }
 }

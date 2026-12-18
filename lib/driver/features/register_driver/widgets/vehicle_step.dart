@@ -26,7 +26,7 @@ class VehicleStep extends ConsumerWidget {
           const SizedBox(height: 30),
 
           DropdownButtonFormField<String>(
-            value: state.model.vehicleType.isEmpty
+            initialValue: state.model.vehicleType.isEmpty
                 ? null
                 : state.model.vehicleType,
             decoration: _decoration("Vehicle Type", Icons.local_taxi_outlined),

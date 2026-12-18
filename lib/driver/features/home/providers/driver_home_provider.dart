@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cab_booking/driver/features/home/models/driver_dashboard_model.dart';
@@ -25,28 +26,32 @@ class DriverOnlineNotifier extends StateNotifier<bool> {
 
   bool get isOnline => state;
 
-  Future<void> toggleStatus() async {
+  Future<String> toggleStatus() async {
     final newStatus = !state;
-
     state = newStatus;
 
     try {
-      await ref.read(driverHomeServiceProvider).updateDriverStatus(newStatus);
+      final res = await ref.read(driverHomeServiceProvider).updateDriverStatus(newStatus);
+      final msg = res["message"]?.toString() ?? "Status updated to ${newStatus ? 'ONLINE' : 'OFFLINE'}";
+      return "✅ $msg";
     } catch (e) {
-      // Rollback if API fails
-      state = !newStatus;
-      rethrow;
+      final errStr = e.toString().replaceAll("Exception: ", "");
+      debugPrint("⚠️ Failed to update driver status on backend: $errStr");
+      return "❌ Backend error: $errStr";
     }
   }
 
-  Future<void> setStatus(bool value) async {
+  Future<String> setStatus(bool value) async {
     state = value;
 
     try {
-      await ref.read(driverHomeServiceProvider).updateDriverStatus(value);
+      final res = await ref.read(driverHomeServiceProvider).updateDriverStatus(value);
+      final msg = res["message"]?.toString() ?? "Status updated to ${value ? 'ONLINE' : 'OFFLINE'}";
+      return "✅ $msg";
     } catch (e) {
-      state = !value;
-      rethrow;
+      final errStr = e.toString().replaceAll("Exception: ", "");
+      debugPrint("⚠️ Failed to update driver status on backend: $errStr");
+      return "❌ Backend error: $errStr";
     }
   }
 }

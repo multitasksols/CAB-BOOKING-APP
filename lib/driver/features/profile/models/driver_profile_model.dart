@@ -28,6 +28,12 @@ class DriverProfileModel {
   final bool cnicVerified;
   final bool vehicleVerified;
 
+  // Registration Status Machine
+  final bool registered;
+  final bool profileCompleted;
+  final String status; // NOT_REGISTERED, PROFILE_INCOMPLETE, PENDING, REJECTED, APPROVED, SUSPENDED, BLOCKED
+  final String? rejectionReason;
+
   const DriverProfileModel({
     this.id = '',
     this.fullName = '',
@@ -50,6 +56,10 @@ class DriverProfileModel {
     this.licenseVerified = false,
     this.cnicVerified = false,
     this.vehicleVerified = false,
+    this.registered = false,
+    this.profileCompleted = false,
+    this.status = 'NOT_REGISTERED',
+    this.rejectionReason,
   });
 
   DriverProfileModel copyWith({
@@ -74,6 +84,10 @@ class DriverProfileModel {
     bool? licenseVerified,
     bool? cnicVerified,
     bool? vehicleVerified,
+    bool? registered,
+    bool? profileCompleted,
+    String? status,
+    String? rejectionReason,
   }) {
     return DriverProfileModel(
       id: id ?? this.id,
@@ -97,14 +111,18 @@ class DriverProfileModel {
       licenseVerified: licenseVerified ?? this.licenseVerified,
       cnicVerified: cnicVerified ?? this.cnicVerified,
       vehicleVerified: vehicleVerified ?? this.vehicleVerified,
+      registered: registered ?? this.registered,
+      profileCompleted: profileCompleted ?? this.profileCompleted,
+      status: status ?? this.status,
+      rejectionReason: rejectionReason ?? this.rejectionReason,
     );
   }
 
   factory DriverProfileModel.fromJson(Map<String, dynamic> json) {
     return DriverProfileModel(
       id: json["id"]?.toString() ?? "",
-      fullName: json["full_name"] ?? "",
-      phone: json["phone"] ?? "",
+      fullName: json["full_name"] ?? json["name"] ?? "",
+      phone: json["phone_number"] ?? json["phone"] ?? "",
       email: json["email"] ?? "",
       cnic: json["cnic"] ?? "",
       address: json["address"] ?? "",
@@ -116,13 +134,17 @@ class DriverProfileModel {
       vehicleYear: json["vehicle_year"] ?? "",
       vehicleColor: json["vehicle_color"] ?? "",
       vehicleNumber: json["vehicle_number"] ?? "",
-      rating: (json["rating"] ?? 0).toDouble(),
-      totalTrips: json["total_trips"] ?? 0,
-      todayEarning: (json["today_earning"] ?? 0).toDouble(),
-      walletBalance: (json["wallet_balance"] ?? 0).toDouble(),
+      rating: double.tryParse(json["rating"]?.toString() ?? "0") ?? 0.0,
+      totalTrips: int.tryParse(json["total_trips"]?.toString() ?? "0") ?? (json["total_trips"] is int ? json["total_trips"] : 0),
+      todayEarning: double.tryParse(json["today_earning"]?.toString() ?? "0") ?? 0.0,
+      walletBalance: double.tryParse(json["wallet_balance"]?.toString() ?? "0") ?? 0.0,
       licenseVerified: json["license_verified"] ?? false,
       cnicVerified: json["cnic_verified"] ?? false,
       vehicleVerified: json["vehicle_verified"] ?? false,
+      registered: json["registered"] ?? (json["id"] != null),
+      profileCompleted: json["profile_completed"] ?? json["profile_complete"] ?? false,
+      status: json["status"] ?? "NOT_REGISTERED",
+      rejectionReason: json["rejection_reason"] ?? json["reason"],
     );
   }
 
@@ -149,6 +171,10 @@ class DriverProfileModel {
       "license_verified": licenseVerified,
       "cnic_verified": cnicVerified,
       "vehicle_verified": vehicleVerified,
+      "registered": registered,
+      "profile_completed": profileCompleted,
+      "status": status,
+      "rejection_reason": rejectionReason,
     };
   }
 }

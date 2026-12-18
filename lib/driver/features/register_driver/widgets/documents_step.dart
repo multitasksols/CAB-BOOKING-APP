@@ -125,7 +125,7 @@ class DocumentsStep extends ConsumerWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: notifier.previousStep,
-                  icon: const Icon(Icons.arrow_back),
+                  icon: const Icon(Icons.arrow_back_ios_new_rounded),
                   label: const Text("Back"),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(55),

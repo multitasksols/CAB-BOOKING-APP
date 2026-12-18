@@ -98,8 +98,27 @@ class ReviewStep extends ConsumerWidget {
                   text: "Submit",
                   loading: state.isLoading,
                   onPressed: () async {
-                    // TODO
-                    // await notifier.submitRegistration();
+                    final success = await notifier.submitRegistration();
+                    if (context.mounted) {
+                      if (success) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Registration submitted successfully!"),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                        if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop();
+                        }
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Failed to submit registration. Please try again."),
+                            backgroundColor: Colors.redAccent,
+                          ),
+                        );
+                      }
+                    }
                   },
                 ),
               ),

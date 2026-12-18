@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:cab_booking/driver/features/support/driver_support_screen.dart';
 import 'quick_action_button.dart';
 
 class QuickActionsSection extends StatelessWidget {
@@ -28,33 +28,32 @@ class QuickActionsSection extends StatelessWidget {
             QuickActionButton(
               icon: Icons.account_balance_wallet_outlined,
               title: "Wallet",
-              onTap: () {
-                // TODO
-              },
+              onTap: () {},
             ),
 
             QuickActionButton(
               icon: Icons.history_rounded,
               title: "Trip History",
-              onTap: () {
-                // TODO
-              },
+              onTap: () {},
             ),
 
             QuickActionButton(
               icon: Icons.support_agent_rounded,
               title: "Support",
               onTap: () {
-                // TODO
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const DriverSupportScreen(),
+                  ),
+                );
               },
             ),
 
             QuickActionButton(
               icon: Icons.person_outline_rounded,
               title: "Profile",
-              onTap: () {
-                // TODO
-              },
+              onTap: () {},
             ),
           ],
         ),

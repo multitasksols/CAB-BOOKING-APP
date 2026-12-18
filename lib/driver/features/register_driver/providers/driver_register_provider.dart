@@ -1,12 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cab_booking/driver/features/profile/providers/driver_profile_provider.dart';
+import '../services/driver_register_service.dart';
 
 import '../models/driver_register_model.dart';
+import 'package:cab_booking/driver/features/profile/models/driver_profile_model.dart';
 
 final driverRegisterProvider =
     StateNotifierProvider<DriverRegisterNotifier, DriverRegisterState>(
-      (ref) => DriverRegisterNotifier(),
+      (ref) => DriverRegisterNotifier(ref),
     );
 
 class DriverRegisterState {
@@ -58,7 +61,8 @@ class DriverRegisterState {
 }
 
 class DriverRegisterNotifier extends StateNotifier<DriverRegisterState> {
-  DriverRegisterNotifier() : super(const DriverRegisterState());
+  final Ref _ref;
+  DriverRegisterNotifier(this._ref) : super(const DriverRegisterState());
 
   //----------------------------
   // Navigation
@@ -75,6 +79,42 @@ class DriverRegisterNotifier extends StateNotifier<DriverRegisterState> {
       state = state.copyWith(currentStep: state.currentStep - 1);
     }
   }
+
+  void resumeFromProfile(DriverProfileModel profile) {
+    int resumeStep = 0;
+    if (profile.registered) {
+      if (profile.fullName.isEmpty ||
+          profile.phone.isEmpty ||
+          profile.email.isEmpty ||
+          profile.cnic.isEmpty) {
+        resumeStep = 0;
+      } else if (profile.vehicleType.isEmpty ||
+          profile.vehicleBrand.isEmpty ||
+          profile.vehicleModel.isEmpty) {
+        resumeStep = 1;
+      } else {
+        resumeStep = 2;
+      }
+    }
+    state = state.copyWith(
+      currentStep: resumeStep,
+      model: DriverRegisterModel(
+        fullName: profile.fullName,
+        email: profile.email,
+        phone: profile.phone,
+        cnic: profile.cnic,
+        address: profile.address,
+        city: profile.city,
+        vehicleType: profile.vehicleType,
+        vehicleBrand: profile.vehicleBrand,
+        vehicleModel: profile.vehicleModel,
+        vehicleYear: profile.vehicleYear,
+        vehicleColor: profile.vehicleColor,
+        vehicleNumber: profile.vehicleNumber,
+      ),
+    );
+  }
+
 
   //----------------------------
   // Personal
@@ -174,5 +214,31 @@ class DriverRegisterNotifier extends StateNotifier<DriverRegisterState> {
 
   void clear() {
     state = const DriverRegisterState();
+  }
+
+  Future<bool> submitRegistration() async {
+    state = state.copyWith(isLoading: true);
+    try {
+      final service = _ref.read(driverRegisterServiceProvider);
+      final success = await service.registerDriver(
+        model: state.model,
+        profileImage: state.profileImage,
+        licenseImage: state.licenseImage,
+        cnicFront: state.cnicFrontImage,
+        cnicBack: state.cnicBackImage,
+        vehicleRegistration: state.vehicleRegistrationImage,
+      );
+
+      if (success) {
+        state = state.copyWith(isLoading: false);
+        await _ref.read(driverProfileProvider.notifier).loadProfile();
+        return true;
+      }
+      state = state.copyWith(isLoading: false);
+      return false;
+    } catch (e) {
+      state = state.copyWith(isLoading: false);
+      return false;
+    }
   }
 }

@@ -17,28 +17,20 @@ class ProfileAvatar extends StatelessWidget {
           padding: const EdgeInsets.all(5),
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: Color(0xFFFD8A37),
+            color: Colors.white,
           ),
-          child: Container(
-            padding: const EdgeInsets.all(4),
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-            ),
-            child: CircleAvatar(
-              radius: 55,
-              backgroundColor: const Color(0xFFF3F3F3),
-              backgroundImage: _getImageProvider(),
-              child: image == null || image!.isEmpty
-                  ? const Icon(Icons.person, size: 60, color: Color(0xFFFD8A37))
-                  : null,
-            ),
+          child: CircleAvatar(
+            radius: 50,
+            backgroundColor: const Color(0xFFF3F3F3),
+            backgroundImage: _getImageProvider(),
+            child: image == null || image!.isEmpty
+                ? const Icon(Icons.person, size: 54, color: Color(0xFFFD8A37))
+                : null,
           ),
         ),
-
         Positioned(
           right: 0,
-          bottom: 0,
+          bottom: 4,
           child: Material(
             color: const Color(0xFFFD8A37),
             shape: const CircleBorder(),
@@ -64,6 +56,10 @@ class ProfileAvatar extends StatelessWidget {
 
     if (image!.startsWith('http')) {
       return NetworkImage(image!);
+    }
+
+    if (image!.startsWith('/')) {
+      return NetworkImage('https://sydneysilvertaxicabs.com.au$image');
     }
 
     return FileImage(File(image!));

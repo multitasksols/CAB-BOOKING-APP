@@ -30,7 +30,7 @@ class SupportTile extends StatelessWidget {
         onTap: onTap,
 
         leading: CircleAvatar(
-          backgroundColor: const Color(0xFFFD8A37).withOpacity(.15),
+          backgroundColor: const Color(0xFFFD8A37).withValues(alpha: .15),
 
           child: Icon(icon, color: const Color(0xFFFD8A37)),
         ),

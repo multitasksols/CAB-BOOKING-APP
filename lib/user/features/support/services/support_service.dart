@@ -22,4 +22,37 @@ class SupportService {
       throw Exception(e.toString());
     }
   }
+
+  Future<bool> submitTicket({
+    required String name,
+    required String email,
+    required String subject,
+    required String message,
+    String? category,
+    String? priority,
+  }) async {
+    try {
+      final data = {
+        'name': name,
+        'email': email,
+        'subject': subject,
+        'message': message,
+      };
+      if (category != null) data['category'] = category;
+      if (priority != null) data['priority'] = priority;
+
+      final response = await dio.post(
+        '/support/ticket',
+        data: data,
+      );
+
+      if (response.statusCode == 201) {
+        return true;
+      }
+      return false;
+    } catch (e) {
+      print('Failed to submit ticket: $e');
+      return false;
+    }
+  }
 }

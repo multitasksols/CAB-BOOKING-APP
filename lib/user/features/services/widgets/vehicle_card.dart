@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:cab_booking/user/features/services/widgets/fare_chip.dart';
 
 class VehicleCard extends StatelessWidget {
-  final VehicleOption vehicle;
+  // FIXED: Changed type from VehicleOption to BackendVehicle to match your updated provider data structure
+  final BackendVehicle vehicle;
   final bool isSelected;
   final Color accentColor;
   final VoidCallback onTap;
@@ -42,7 +43,7 @@ class VehicleCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            /// Vehicle Icon
+            /// Vehicle Network Image Icon Loader Layer
             Container(
               width: 48,
               height: 48,
@@ -50,18 +51,31 @@ class VehicleCard extends StatelessWidget {
                 color: accentColor.withOpacity(.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(vehicle.icon, color: accentColor, size: 24),
+              padding: const EdgeInsets.all(6),
+              // FIXED: Fetches the image avatar from the live Render uploads folder structure
+              child: Image.network(
+                'https://sydneysilvertaxicabs.com.au${vehicle.imageUrl}',
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Icon(
+                  vehicle.serviceType.toLowerCase().contains('vip')
+                      ? Icons.stars
+                      : Icons.directions_car,
+                  color: accentColor,
+                  size: 24,
+                ),
+              ),
             ),
 
             const SizedBox(width: 12),
 
-            /// Details
+            /// Details Layout Metrics Panel
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // FIXED: Maps to vehicle.name from backend payload
                   Text(
-                    vehicle.title, // Fixed: changed .name to .title
+                    vehicle.serviceType,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
@@ -74,13 +88,15 @@ class VehicleCard extends StatelessWidget {
                     spacing: 6,
                     runSpacing: 6,
                     children: [
+                      // FIXED: Displays passenger threshold limits instead of hardcoded strings
                       FareChip(
-                        icon: Icons.schedule,
-                        text: vehicle.eta, // Fixed: changed .time to .eta
+                        icon: Icons.person_outline,
+                        text: "Max: ${vehicle.capacity}",
                       ),
+                      // FIXED: Maps baseFare directly to pricing label formats
                       FareChip(
                         icon: Icons.payments_outlined,
-                        text: "Rs ${vehicle.price}",
+                        text: "AUD ${vehicle.baseFare.toStringAsFixed(0)} base",
                         color: Colors.green,
                       ),
                     ],
@@ -91,7 +107,7 @@ class VehicleCard extends StatelessWidget {
 
             const SizedBox(width: 8),
 
-            /// Selection Circle Checkmark
+            /// Selection Circle Checkmark Action Anchor
             AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               width: 22,

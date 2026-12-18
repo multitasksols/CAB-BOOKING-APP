@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'providers/support_provider.dart';
 import 'widgets/support_tile.dart';
 import 'widgets/faq_card.dart';
+import 'support_chat_screen.dart';
+import 'email_support_screen.dart';
 
 class SupportScreen extends ConsumerWidget {
   const SupportScreen({super.key});
@@ -42,22 +44,13 @@ class SupportScreen extends ConsumerWidget {
             const SizedBox(height: 10),
 
             SupportTile(
-              icon: Icons.phone,
-
-              title: "Call Support",
-
-              onTap: () {
-                // launch phone
-              },
-            ),
-
-            SupportTile(
               icon: Icons.email_outlined,
-
               title: "Email Support",
-
               onTap: () {
-                // launch email
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const EmailSupportScreen()),
+                );
               },
             ),
 
@@ -67,7 +60,10 @@ class SupportScreen extends ConsumerWidget {
               title: "Chat Support",
 
               onTap: () {
-                // open chat
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SupportChatScreen()),
+                );
               },
             ),
 

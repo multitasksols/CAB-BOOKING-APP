@@ -63,12 +63,25 @@ class HistoryScreen extends ConsumerWidget {
                   ref.refresh(historyProvider);
                 },
 
-                child: ListView.builder(
-                  itemCount: rides.length,
-
-                  itemBuilder: (context, index) {
-                    return RideCard(ride: rides[index]);
-                  },
+                child: ListView(
+                  padding: const EdgeInsets.only(top: 8, bottom: 16),
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        "Recent Rides",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ),
+                    ...rides.map((ride) => RideCard(ride: ride)),
+                  ],
                 ),
               ),
       ),

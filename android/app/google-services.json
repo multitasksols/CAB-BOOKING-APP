@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1096252143744",
+    "project_id": "cab-booking-1b42b",
+    "storage_bucket": "cab-booking-1b42b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1096252143744:android:4115ef60d3e039b36cce65",
+        "android_client_info": {
+          "package_name": "com.cabbooking.silvercab"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD4OoKYaeqOwSAaFTJAnfrswGF2GXMiRAU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

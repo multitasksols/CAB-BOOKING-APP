@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cab_booking/driver/features/profile/providers/driver_profile_provider.dart';
 
 import 'providers/driver_register_provider.dart';
 import 'widgets/documents_step.dart';
@@ -21,8 +22,27 @@ class _DriverRegisterScreenState extends ConsumerState<DriverRegisterScreen> {
   @override
   void initState() {
     super.initState();
+    final profile = ref.read(driverProfileProvider).profile;
+    int resumeStep = 0;
+    if (profile.registered) {
+      if (profile.fullName.isEmpty ||
+          profile.phone.isEmpty ||
+          profile.email.isEmpty ||
+          profile.cnic.isEmpty) {
+        resumeStep = 0;
+      } else if (profile.vehicleType.isEmpty ||
+          profile.vehicleBrand.isEmpty ||
+          profile.vehicleModel.isEmpty) {
+        resumeStep = 1;
+      } else {
+        resumeStep = 2;
+      }
+    }
+    _pageController = PageController(initialPage: resumeStep);
 
-    _pageController = PageController();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(driverRegisterProvider.notifier).resumeFromProfile(profile);
+    });
   }
 
   @override

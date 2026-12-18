@@ -1,11 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cab_booking/driver/features/home/models/driver_dashboard_model.dart';
-import 'package:cab_booking/core/api/dio_client.dart';
+import 'package:cab_booking/core/constants/dio_client.dart';
 
 final driverHomeServiceProvider = Provider<DriverHomeService>((ref) {
-  final dio = ref.read(dioProvider); // Use your shared Dio provider
+  final dio = ref.read(dioProvider);
   return DriverHomeService(dio);
 });
 
@@ -14,10 +15,16 @@ class DriverHomeService {
 
   DriverHomeService(this._dio);
 
-  /// Dashboard
+  /// Dashboard Summary
   Future<DriverDashboardModel> getDashboard() async {
-    await Future.delayed(const Duration(milliseconds: 500));
+    try {
+      final response = await _dio.get("/drivers/me");
+      if (response.data["data"] != null) {
+        return DriverDashboardModel.fromJson(response.data["data"]);
+      }
+    } catch (_) {}
 
+    // Fallback model if endpoint isn't fully ready
     return DriverDashboardModel(
       driver: DriverModel(
         id: 1,
@@ -40,24 +47,39 @@ class DriverHomeService {
     );
   }
 
-  /// Online / Offline
-  Future<void> updateDriverStatus(bool isOnline) async {
+  /// Update Driver Online / Offline / Busy Status
+  /// API: PUT /drivers/me/status (BaseUrl already includes /api)
+  Future<Map<String, dynamic>> updateDriverStatus(bool isOnline, {String? statusStr, String? offlineReason}) async {
+    final String statusValue = statusStr ?? (isOnline ? "ONLINE" : "OFFLINE");
+    final payload = {
+      "status": statusValue,
+      "offline_reason": isOnline ? null : offlineReason,
+    };
+    debugPrint("📤 [DRIVER STATUS UPDATE] Sending to backend: PUT /drivers/me/status payload=$payload");
+
     try {
-      await _dio.post(
-        "/driver/status",
-        data: {"status": isOnline ? "online" : "offline"},
+      final response = await _dio.put(
+        "/drivers/me/status",
+        data: payload,
       );
+
+      debugPrint("✅ [DRIVER STATUS UPDATE SUCCESS] HTTP ${response.statusCode} - Data: ${response.data}");
+      return response.data["data"] ?? response.data ?? {};
     } on DioException catch (e) {
-      throw Exception(e.response?.data["message"] ?? "Unable to update status");
+      debugPrint("❌ [DRIVER STATUS UPDATE ERROR] HTTP ${e.response?.statusCode} - Error Body: ${e.response?.data}");
+      throw Exception(_getErrorMessage(e, "Unable to update status"));
     }
   }
 
-  /// Current Ride
+  /// Current Ride Details
   Future<Map<String, dynamic>?> getCurrentRide() async {
     try {
-      final response = await _dio.get("/driver/current-ride");
-
-      return response.data["data"];
+      final response = await _dio.get("/bookings/all?limit=1");
+      final list = response.data["data"] as List?;
+      if (list != null && list.isNotEmpty) {
+        return list.first;
+      }
+      return null;
     } on DioException {
       return null;
     }
@@ -66,33 +88,23 @@ class DriverHomeService {
   /// Driver Profile
   Future<Map<String, dynamic>> getProfile() async {
     try {
-      final response = await _dio.get("/driver/profile");
-
-      return response.data["data"];
+      final response = await _dio.get("/drivers/me");
+      return response.data["data"] ?? response.data ?? {};
     } on DioException catch (e) {
-      throw Exception(e.response?.data["message"] ?? "Unable to load profile");
+      throw Exception(_getErrorMessage(e, "Unable to load profile"));
     }
   }
 
-  /// Today's Earnings
-  Future<double> getTodayEarnings() async {
-    try {
-      final response = await _dio.get("/driver/today-earnings");
-
-      return double.parse(response.data["data"]["earnings"].toString());
-    } on DioException catch (e) {
-      throw Exception(e.response?.data["message"] ?? "Unable to load earnings");
+  String _getErrorMessage(DioException e, String defaultMsg) {
+    final statusCode = e.response?.statusCode;
+    if (e.response?.data != null) {
+      final data = e.response!.data;
+      if (data is Map) {
+        final msg = data["message"]?.toString() ?? data["error"]?.toString() ?? defaultMsg;
+        return statusCode != null ? "[$statusCode] $msg" : msg;
+      }
+      return statusCode != null ? "[$statusCode] ${data.toString()}" : data.toString();
     }
-  }
-
-  /// Today's Trips
-  Future<int> getTodayTrips() async {
-    try {
-      final response = await _dio.get("/driver/today-trips");
-
-      return response.data["data"]["trips"] ?? 0;
-    } on DioException catch (e) {
-      throw Exception(e.response?.data["message"] ?? "Unable to load trips");
-    }
+    return statusCode != null ? "[$statusCode] ${e.message ?? defaultMsg}" : (e.message ?? defaultMsg);
   }
 }

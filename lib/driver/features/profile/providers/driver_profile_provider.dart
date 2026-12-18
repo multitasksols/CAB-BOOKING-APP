@@ -4,9 +4,10 @@ import '../models/driver_profile_model.dart';
 import '../services/driver_profile_service.dart';
 
 final driverProfileProvider =
-    StateNotifierProvider<DriverProfileNotifier, DriverProfileState>(
-      (ref) => DriverProfileNotifier(DriverProfileService()),
-    );
+    StateNotifierProvider<DriverProfileNotifier, DriverProfileState>((ref) {
+  final service = ref.watch(driverProfileServiceProvider);
+  return DriverProfileNotifier(service);
+});
 
 class DriverProfileState {
   final bool isLoading;

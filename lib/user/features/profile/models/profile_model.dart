@@ -35,12 +35,12 @@ class ProfileModel {
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
     return ProfileModel(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      phone: json['phone'] ?? '',
+      id: json['id']?.toString() ?? '',
+      name: json['full_name'] ?? json['name'] ?? '',
+      phone: json['phone_number'] ?? json['phone'] ?? '',
       email: json['email'] ?? '',
       city: json['city'] ?? '',
-      image: json['image'],
+      image: json['profile_image_url'] ?? json['image'],
     );
   }
 

@@ -42,7 +42,7 @@ class RideCard extends StatelessWidget {
               ),
 
               Text(
-                "Rs ${ride.fare}",
+                "AUD ${ride.fare % 1 == 0 ? ride.fare.toInt() : ride.fare.toStringAsFixed(2)}",
 
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
